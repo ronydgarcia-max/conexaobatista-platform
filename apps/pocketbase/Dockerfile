@@ -9,6 +9,7 @@ RUN apk add --no-cache \
 
 # Baixa e extrai o PocketBase
 ADD https://github.com/pocketbase/pocketbase/releases/download/v${PB_VERSION}/pocketbase_${PB_VERSION}_linux_amd64.zip /tmp/pb.zip
+
 RUN unzip /tmp/pb.zip -d /pb/ && \
     rm /tmp/pb.zip && \
     chmod +x /pb/pocketbase
@@ -17,10 +18,10 @@ RUN unzip /tmp/pb.zip -d /pb/ && \
 COPY pb_hooks_staging /pb/pb_hooks
 COPY pb_migrations_staging /pb/pb_migrations
 
-EXPOSE 8080
+EXPOSE 8090
 
 # O volume de dados é montado explicitamente pelo serviço do staging.
 HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
-  CMD wget --no-verbose --tries=1 --spider http://localhost:8080/api/health || exit 1
+  CMD wget --no-verbose --tries=1 --spider http://localhost:8090/api/health || exit 1
 
-CMD ["/pb/pocketbase", "serve", "--http=0.0.0.0:8080", "--dir=/pb/pb_data", "--hooksDir=/pb/pb_hooks", "--migrationsDir=/pb/pb_migrations"]
+CMD ["/pb/pocketbase", "serve", "--http=0.0.0.0:8090", "--dir=/pb/pb_data", "--hooksDir=/pb/pb_hooks", "--migrationsDir=/pb/pb_migrations"]
